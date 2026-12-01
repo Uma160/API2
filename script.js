@@ -43,7 +43,7 @@ btn.addEventListener("click", () => {
   if (!city) {
     showError("Введите название города");
     return;
-  } 
+  }
   loadByCity(city);
 });
 
@@ -77,7 +77,11 @@ if (geoBtn) {
           const wData = await wRes.json();
 
           renderCurrent(
-            { name: "Моё местоположение", country: "", timezone: wData.timezone },
+            {
+              name: "Моё местоположение",
+              country: "",
+              timezone: wData.timezone,
+            },
             wData.current,
             wData.timezone
           );
@@ -103,7 +107,6 @@ document.querySelectorAll(".quick-cities button").forEach((b) => {
     loadByCity(city);
   });
 });
-
 
 // Главная функция: загрузить погоду по названию города
 async function loadByCity(city) {
@@ -211,3 +214,38 @@ function hideError() {
 
 // Авто-загрузка погоды для Bishkek при старте
 loadByCity("Bishkek");
+
+// 1. Создаем кнопку средствами JS
+// 1. Создаем кнопку средствами JS
+// Находим уже существующую на странице кнопку «Сменить тему»
+const themeBtn = document.querySelector("#theme-toggle");
+
+const themes = [
+  { bg: "#eef5fc", card: "#ffffff", text: "#000000" }, // Стандартная
+  { bg: "#121212", card: "#1e1e1e", text: "#ffffff" }, // Тёмная
+  { bg: "#fff3e0", card: "#ffffff", text: "#333333" }, // Тёплая
+];
+let themeIndex = 0;
+
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    themeIndex = (themeIndex + 1) % themes.length;
+    const current = themes[themeIndex];
+
+    // Меняем фон всей страницы
+    document.documentElement.style.setProperty(
+      "background",
+      current.bg,
+      "important"
+    );
+    document.body.style.setProperty("background", current.bg, "important");
+    document.body.style.setProperty("color", current.text, "important");
+
+    // Меняем фон и текст самой карточки с погодой
+    const card = document.querySelector(".card");
+    if (card) {
+      card.style.setProperty("background", current.card, "important");
+      card.style.setProperty("color", current.text, "important");
+    }
+  });
+}
