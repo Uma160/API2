@@ -1,61 +1,73 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Прогноз погоды</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <main class="card">
-    <h1>Прогноз погоды</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Прогноз погоды</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <button id="theme-toggle">Сменить тему</button>
 
-    <div class="controls">
-      <input
-        id="cityInput"
-        placeholder="Введите город (например, Бишкек)"
-      />
-      <button id="geoBtn" title="Определить моё местоположение" aria-label="Геолокация">📍</button>
-      <button id="searchBtn">Искать</button>
-    </div>
+    <main class="card">
+      <h1>Прогноз погоды</h1>
 
-    <div class="quick-cities">
-      <button type="button" data-city="Бишкек">Бишкек</button>
-      <button type="button" data-city="Ош">Ош</button>
-      <button type="button" data-city="Алматы">Алматы</button>
-      <button type="button" data-city="Москва">Москва</button>
-      <button type="button" data-city="Стамбул">Стамбул</button>
-    </div>
-
-    <div id="loader" class="hidden">Загрузка…</div>
-    <div id="error" class="error hidden"></div>
-
-    <section id="result" class="hidden">
-      <h2 id="cityName"></h2>
-
-      <div class="row">
-        <div class="temp">
-          <span id="temperature"></span>
-        </div>
-        <div class="meta">
-          <div>Погода: <span id="weatherText"></span> <span id="weatherEmoji"></span></div>
-          <div>Ощущается как: <span id="feelsLike"></span></div>
-          <div>Ветер: <span id="wind"></span> м/с</div>
-          <div>Влажность: <span id="humidity"></span>%</div>
-          <div>Часовой пояс: <span id="timezone"></span></div>
-          <div class="small">Обновлено: <span id="updated"></span></div>
-        </div>
+      <div class="controls">
+        <input id="cityInput" placeholder="Введите город (например, Бишкек)" />
+        <button
+          id="geoBtn"
+          title="Определить моё местоположение"
+          aria-label="Геолокация"
+        >
+          📍
+        </button>
+        <button id="searchBtn">Искать</button>
       </div>
 
-      <h3>Прогноз на 5 дней</h3>
-      <div id="forecast" class="forecast"></div>
-    </section>
-  </main>
+      <div class="quick-cities">
+        <button type="button" data-city="Бишкек">Бишкек</button>
+        <button type="button" data-city="Ош">Ош</button>
+        <button type="button" data-city="Алматы">Алматы</button>
+        <button type="button" data-city="Москва">Москва</button>
+        <button type="button" data-city="Стамбул">Стамбул</button>
+      </div>
 
-  <footer class="footnote">
-    Данные: <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a> (ключ не требуется)
-  </footer>
+      <div id="loader" class="hidden">Загрузка…</div>
+      <div id="error" class="error hidden"></div>
 
-  <script src="script.js"></script>
-</body>
+      <section id="result" class="hidden">
+        <h2 id="cityName"></h2>
+
+        <div class="row">
+          <div class="temp">
+            <span id="temperature"></span>
+          </div>
+          <div class="meta">
+            <div>
+              Погода: <span id="weatherText"></span>
+              <span id="weatherEmoji"></span>
+            </div>
+            <div>Ощущается как: <span id="feelsLike"></span></div>
+            <div>Ветер: <span id="wind"></span> м/с</div>
+            <div>Влажность: <span id="humidity"></span>%</div>
+            <div>Часовой пояс: <span id="timezone"></span></div>
+            <div class="small">Обновлено: <span id="updated"></span></div>
+          </div>
+        </div>
+
+        <h3>Прогноз на 5 дней</h3>
+        <div id="forecast" class="forecast"></div>
+      </section>
+    </main>
+
+    <footer class="footnote">
+      Данные:
+      <a href="https://open-meteo.com" target="_blank" rel="noreferrer"
+        >Open-Meteo</a
+      >
+      (ключ не требуется)
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
 </html>
