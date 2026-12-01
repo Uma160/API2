@@ -3,70 +3,123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Прогноз погоды</title>
+    <title>Курс валют (Кыргызский сом)</title>
+    <script>
+      // Применяем сохранённую тему ДО рендера, чтобы не было вспышки
+      (function () {
+        var t = localStorage.getItem("themeIndex");
+        var n = parseInt(t, 10);
+        if (!isNaN(n) && n >= 0 && n <= 2) {
+          document.documentElement.setAttribute("data-theme", String(n));
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <button id="theme-toggle">Сменить тему</button>
+    <button id="themeBtn" class="theme-btn">Сменить тему</button>
 
-    <main class="card">
-      <h1>Прогноз погоды</h1>
-
-      <div class="controls">
-        <input id="cityInput" placeholder="Введите город (например, Бишкек)" />
-        <button
-          id="geoBtn"
-          title="Определить моё местоположение"
-          aria-label="Геолокация"
-        >
-          📍
+    <main class="container">
+      <h1>Курсы валют к сому (KGS)</h1>
+      <div class="update-row">
+        <p class="subtitle" id="lastUpdate">Загрузка актуальных данных...</p>
+        <button id="refreshBtn" class="refresh-btn" title="Обновить курсы">
+          <span class="refresh-icon">🔄</span> Обновить
         </button>
-        <button id="searchBtn">Искать</button>
       </div>
 
-      <div class="quick-cities">
-        <button type="button" data-city="Бишкек">Бишкек</button>
-        <button type="button" data-city="Ош">Ош</button>
-        <button type="button" data-city="Алматы">Алматы</button>
-        <button type="button" data-city="Москва">Москва</button>
-        <button type="button" data-city="Стамбул">Стамбул</button>
-      </div>
+      <!-- Блок 5 основных валют -->
+      <section class="rates-grid" id="mainRates">
+        <div class="rate-card" data-code="KGS">
+          <span class="flag">🇰🇬</span>
+          <h3>Сом (KGS)</h3>
+          <p class="price">1.00 KGS</p>
+          <span class="desc">Базовая валюта</span>
+        </div>
+        <div class="rate-card" id="card-USD" data-code="USD">
+          <button class="fav-btn" data-code="USD" title="В избранное">☆</button>
+          <span class="flag">🇺🇸</span>
+          <h3>Доллар (USD)</h3>
+          <p class="price">—</p>
+          <span class="desc">1 USD в сомах</span>
+        </div>
+        <div class="rate-card" id="card-EUR" data-code="EUR">
+          <button class="fav-btn" data-code="EUR" title="В избранное">☆</button>
+          <span class="flag">🇪🇺</span>
+          <h3>Евро (EUR)</h3>
+          <p class="price">—</p>
+          <span class="desc">1 EUR в сомах</span>
+        </div>
+        <div class="rate-card" id="card-KZT" data-code="KZT">
+          <button class="fav-btn" data-code="KZT" title="В избранное">☆</button>
+          <span class="flag">🇰🇿</span>
+          <h3>Тенге (KZT)</h3>
+          <p class="price">—</p>
+          <span class="desc">1 KZT в сомах</span>
+        </div>
+        <div class="rate-card" id="card-CNY" data-code="CNY">
+          <button class="fav-btn" data-code="CNY" title="В избранное">☆</button>
+          <span class="flag">🇨🇳</span>
+          <h3>Юань (CNY)</h3>
+          <p class="price">—</p>
+          <span class="desc">1 CNY в сомах</span>
+        </div>
+      </section>
 
-      <div id="loader" class="hidden">Загрузка…</div>
-      <div id="error" class="error hidden"></div>
+      <hr class="divider" />
 
-      <section id="result" class="hidden">
-        <h2 id="cityName"></h2>
-
-        <div class="row">
-          <div class="temp">
-            <span id="temperature"></span>
-          </div>
-          <div class="meta">
-            <div>
-              Погода: <span id="weatherText"></span>
-              <span id="weatherEmoji"></span>
-            </div>
-            <div>Ощущается как: <span id="feelsLike"></span></div>
-            <div>Ветер: <span id="wind"></span> м/с</div>
-            <div>Влажность: <span id="humidity"></span>%</div>
-            <div>Часовой пояс: <span id="timezone"></span></div>
-            <div class="small">Обновлено: <span id="updated"></span></div>
-          </div>
+      <!-- Блок поиска по стране -->
+      <section class="search-section">
+        <h2>Поиск валюты по стране</h2>
+        <div class="search-box">
+          <input
+            type="text"
+            id="countryInput"
+            placeholder="Введите страну (например: Япония, Турция, Германия)..."
+          />
+          <button id="searchBtn">Найти</button>
         </div>
 
-        <h3>Прогноз на 5 дней</h3>
-        <div id="forecast" class="forecast"></div>
+        <div id="searchError" class="error hidden"></div>
+
+        <div id="searchResult" class="result-card hidden">
+          <h3 id="resCountryName">Страна</h3>
+          <p>
+            Официальная валюта: <strong id="resCurrencyName">—</strong> (<span
+              id="resCurrencyCode"
+              >—</span
+            >)
+          </p>
+          <div class="conversion-box">
+            <div class="converter-row">
+              <input
+                type="number"
+                id="convAmount"
+                class="conv-input"
+                value="1"
+                min="0"
+                step="any"
+                aria-label="Сумма в валюте"
+              />
+              <span id="convCurrency" class="conv-label">—</span>
+              <span class="conv-eq">=</span>
+              <input
+                type="number"
+                id="convKgs"
+                class="conv-input"
+                value=""
+                min="0"
+                step="any"
+                aria-label="Сумма в сомах"
+              />
+              <span class="conv-label">KGS</span>
+            </div>
+            <p id="resToKgs" class="highlight">—</p>
+            <p id="resFromKgs" class="muted">—</p>
+          </div>
+        </div>
       </section>
     </main>
-
-    <footer class="footnote">
-      Данные:
-      <a href="https://open-meteo.com" target="_blank" rel="noreferrer"
-        >Open-Meteo</a
-      >
-      (ключ не требуется)
-    </footer>
 
     <script src="script.js"></script>
   </body>
