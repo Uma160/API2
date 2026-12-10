@@ -20,6 +20,9 @@
   </head>
   <body>
     <button id="themeBtn" class="theme-btn">Сменить тему</button>
+    
+    <!-- Кнопка вызова избранного -->
+    <button id="openFavBtn" class="open-fav-btn">★ Избранное</button>
 
     <main class="container">
       <h1>Курсы валют к сому (KGS)</h1>
@@ -85,12 +88,12 @@
         <div id="searchError" class="error hidden"></div>
 
         <div id="searchResult" class="result-card hidden">
-          <h3 id="resCountryName">Страна</h3>
+          <div class="result-header">
+            <h3 id="resCountryName">Страна</h3>
+            <button id="saveSearchFavBtn" class="fav-btn search-fav-btn" title="В избранное">☆</button>
+          </div>
           <p>
-            Официальная валюта: <strong id="resCurrencyName">—</strong> (<span
-              id="resCurrencyCode"
-              >—</span
-            >)
+            Официальная валюта: <strong id="resCurrencyName">—</strong> (<span id="resCurrencyCode">—</span>)
           </p>
           <div class="conversion-box">
             <div class="converter-row">
@@ -122,6 +125,20 @@
         </div>
       </section>
     </main>
+
+    <!-- Боковая панель избранного -->
+    <div id="favModal" class="fav-modal hidden">
+      <div class="fav-modal-overlay" id="favOverlay"></div>
+      <div class="fav-modal-content">
+        <div class="fav-modal-header">
+          <h2>Избранные валюты</h2>
+          <button id="closeFavBtn" class="close-fav-btn" title="Закрыть">&times;</button>
+        </div>
+        <div id="favList" class="fav-list">
+          <!-- Список генерируется через JS -->
+        </div>
+      </div>
+    </div>
 
     <script src="script.js"></script>
   </body>
