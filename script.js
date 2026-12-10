@@ -9,47 +9,26 @@ const mainRates = document.querySelector("#mainRates");
 const convAmountEl = document.querySelector("#convAmount");
 const convKgsEl = document.querySelector("#convKgs");
 
-let kgsRates = {};
+const openFavBtn = document.querySelector("#openFavBtn");
+const favModal = document.querySelector("#favModal");
+const closeFavBtn = document.querySelector("#closeFavBtn");
+const favOverlay = document.querySelector("#favOverlay");
+const favList = document.querySelector("#favList");
+const saveSearchFavBtn = document.querySelector("#saveSearchFavBtn");
+
+let kgsRates = {}; 
 let lastUpdatedAt = null;
-let currentRateFromKgs = null; // 1 KGS = rateFromKgs <currency>
+let currentRateFromKgs = null;
+let allCountries = []; 
+let searchedCurrency = { code: "", flag: "", name: "" };
 
 const POPULAR_COUNTRIES = {
-  кыргызстан: {
-    name: "Кыргызстан",
-    flag: "🇰🇬",
-    code: "KGS",
-    curName: "Кыргызский сом",
-  },
-  киргизия: {
-    name: "Кыргызстан",
-    flag: "🇰🇬",
-    code: "KGS",
-    curName: "Кыргызский сом",
-  },
-  россия: {
-    name: "Россия",
-    flag: "🇷🇺",
-    code: "RUB",
-    curName: "Российский рубль",
-  },
-  казахстан: {
-    name: "Казахстан",
-    flag: "🇰🇿",
-    code: "KZT",
-    curName: "Казахстанский тенге",
-  },
-  узбекистан: {
-    name: "Узбекистан",
-    flag: "🇺🇿",
-    code: "UZS",
-    curName: "Узбекский сум",
-  },
-  таджикистан: {
-    name: "Таджикистан",
-    flag: "🇹🇯",
-    code: "TJS",
-    curName: "Таджикский сомони",
-  },
+  кыргызстан: { name: "Кыргызстан", flag: "🇰🇬", code: "KGS", curName: "Кыргызский сом" },
+  киргизия: { name: "Кыргызстан", flag: "🇰🇬", code: "KGS", curName: "Кыргызский сом" },
+  россия: { name: "Россия", flag: "🇷🇺", code: "RUB", curName: "Российский рубль" },
+  казахстан: { name: "Казахстан", flag: "🇰🇿", code: "KZT", curName: "Казахстанский тенге" },
+  узбекистан: { name: "Узбекистан", flag: "🇺🇿", code: "UZS", curName: "Узбекский сум" },
+  таджикистан: { name: "Таджикистан", flag: "🇹🇯", code: "TJS", curName: "Таджикский сомони" },
   турция: { name: "Турция", flag: "🇹🇷", code: "TRY", curName: "Турецкая лира" },
   сша: { name: "США", flag: "🇺🇸", code: "USD", curName: "Доллар США" },
   америка: { name: "США", flag: "🇺🇸", code: "USD", curName: "Доллар США" },
@@ -59,88 +38,57 @@ const POPULAR_COUNTRIES = {
   италия: { name: "Италия", flag: "🇮🇹", code: "EUR", curName: "Евро" },
   испания: { name: "Испания", flag: "🇪🇸", code: "EUR", curName: "Евро" },
   япония: { name: "Япония", flag: "🇯🇵", code: "JPY", curName: "Японская иена" },
-  корея: {
-    name: "Южная Корея",
-    flag: "🇰🇷",
-    code: "KRW",
-    curName: "Южнокорейская вона",
-  },
-  "южная корея": {
-    name: "Южная Корея",
-    flag: "🇰🇷",
-    code: "KRW",
-    curName: "Южнокорейская вона",
-  },
+  корея: { name: "Южная Корея", flag: "🇰🇷", code: "KRW", curName: "Южнокорейская вона" },
+  "южная корея": { name: "Южная Корея", flag: "🇰🇷", code: "KRW", curName: "Южнокорейская вона" },
   оаэ: { name: "ОАЭ", flag: "🇦🇪", code: "AED", curName: "Дирхам ОАЭ" },
   дубай: { name: "ОАЭ", flag: "🇦🇪", code: "AED", curName: "Дирхам ОАЭ" },
-  великобритания: {
-    name: "Великобритания",
-    flag: "🇬🇧",
-    code: "GBP",
-    curName: "Фунт стерлингов",
-  },
-  англия: {
-    name: "Великобритания",
-    flag: "🇬🇧",
-    code: "GBP",
-    curName: "Фунт стерлингов",
-  },
+  великобритания: { name: "Великобритания", flag: "🇬🇧", code: "GBP", curName: "Фунт стерлингов" },
+  англия: { name: "Великобритания", flag: "🇬🇧", code: "GBP", curName: "Фунт стерлингов" },
   индия: { name: "Индия", flag: "🇮🇳", code: "INR", curName: "Индийская рупия" },
-  грузия: {
-    name: "Грузия",
-    flag: "🇬🇪",
-    code: "GEL",
-    curName: "Грузинский лари",
-  },
-  азербайджан: {
-    name: "Азербайджан",
-    flag: "🇦🇿",
-    code: "AZN",
-    curName: "Азербайджанский манат",
-  },
-  беларусь: {
-    name: "Беларусь",
-    flag: "🇧🇾",
-    code: "BYN",
-    curName: "Белорусский рубль",
-  },
-  белоруссия: {
-    name: "Беларусь",
-    flag: "🇧🇾",
-    code: "BYN",
-    curName: "Белорусский рубль",
-  },
-  украина: {
-    name: "Украина",
-    flag: "🇺🇦",
-    code: "UAH",
-    curName: "Украинская гривна",
-  },
+  грузия: { name: "Грузия", flag: "🇬🇪", code: "GEL", curName: "Грузинский лари" },
+  азербайджан: { name: "Азербайджан", flag: "🇦🇿", code: "AZN", curName: "Азербайджанский манат" },
+  беларусь: { name: "Беларусь", flag: "🇧🇾", code: "BYN", curName: "Белорусский рубль" },
+  белоруссия: { name: "Беларусь", flag: "🇧🇾", code: "BYN", curName: "Белорусский рубль" },
+  украина: { name: "Украина", flag: "🇺🇦", code: "UAH", curName: "Украинская гривна" },
   таиланд: { name: "Таиланд", flag: "🇹🇭", code: "THB", curName: "Тайский бат" },
-  египет: {
-    name: "Египет",
-    flag: "🇪🇬",
-    code: "EGP",
-    curName: "Египетский фунт",
-  },
+  египет: { name: "Египет", flag: "🇪🇬", code: "EGP", curName: "Египетский фунт" },
 };
 
-/* ---------------- 1. Загрузка курсов ---------------- */
+async function loadCountriesData() {
+  try {
+    const res = await fetch("https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json");
+    if (res.ok) {
+      allCountries = await res.json();
+    }
+  } catch (err) {
+    console.warn("Не удалось загрузить справочник стран", err);
+  }
+}
+
+function getFlagEmoji(countryCode) {
+  if (!countryCode) return "🏳️";
+  return countryCode.toUpperCase().replace(/./g, char => 
+    String.fromCodePoint(127397 + char.charCodeAt())
+  );
+}
 
 async function loadRates() {
   refreshBtn.disabled = true;
   refreshBtn.classList.add("loading");
 
   try {
-    const res = await fetch(
-      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/kgs.json"
-    );
+    const res = await fetch("https://open.er-api.com/v6/latest/KGS");
     if (!res.ok) throw new Error("Ошибка загрузки курсов");
 
     const data = await res.json();
-    kgsRates = data.kgs;
+    kgsRates = {};
+    for (const [code, rate] of Object.entries(data.rates)) {
+      kgsRates[code.toLowerCase()] = rate;
+    }
+    
     lastUpdatedAt = Date.now();
-    lastUpdateEl.dataset.apiDate = data.date;
+    const apiDateObj = new Date(data.time_last_update_utc);
+    lastUpdateEl.dataset.apiDate = apiDateObj.toLocaleDateString('ru-RU');
     updateRelativeTime();
 
     const targetCurrencies = ["USD", "EUR", "KZT", "CNY"];
@@ -152,9 +100,10 @@ async function loadRates() {
         if (cardPrice) cardPrice.textContent = `${priceInKgs} KGS`;
       }
     });
+
+    renderFavoritesList();
   } catch (err) {
-    lastUpdateEl.textContent =
-      "Не удалось загрузить курсы валют. Проверьте интернет.";
+    lastUpdateEl.textContent = "Не удалось загрузить курсы валют. Проверьте интернет.";
     lastUpdateEl.removeAttribute("data-api-date");
     console.error(err);
   } finally {
@@ -173,15 +122,11 @@ function updateRelativeTime() {
   else text = `${Math.floor(diff / 3600)} ч назад`;
 
   const apiDate = lastUpdateEl.dataset.apiDate;
-  lastUpdateEl.textContent = apiDate
-    ? `Курсы на ${apiDate} · обновлено ${text}`
-    : `Обновлено ${text}`;
+  lastUpdateEl.textContent = apiDate ? `Курсы на ${apiDate} · обновлено ${text}` : `Обновлено ${text}`;
 }
 
 refreshBtn.addEventListener("click", loadRates);
 setInterval(updateRelativeTime, 30000);
-
-/* ---------------- 2. Поиск страны ---------------- */
 
 async function searchCountryCurrency() {
   const rawQuery = countryInput.value.trim();
@@ -192,14 +137,10 @@ async function searchCountryCurrency() {
 
   hideError();
   searchResult.classList.add("hidden");
-
   const queryLower = rawQuery.toLowerCase();
 
   try {
-    let countryName = "";
-    let flag = "";
-    let currencyCode = "";
-    let currencyName = "";
+    let countryName = "", flag = "", currencyCode = "", currencyName = "";
 
     if (POPULAR_COUNTRIES[queryLower]) {
       const item = POPULAR_COUNTRIES[queryLower];
@@ -207,63 +148,59 @@ async function searchCountryCurrency() {
       flag = item.flag;
       currencyCode = item.code;
       currencyName = item.curName;
+    } else if (allCountries.length > 0) {
+      const found = allCountries.find(c => 
+        (c.translations?.rus?.common && c.translations.rus.common.toLowerCase().includes(queryLower)) ||
+        (c.name.common && c.name.common.toLowerCase().includes(queryLower)) ||
+        (c.cca2 && c.cca2.toLowerCase() === queryLower)
+      );
+
+      if (!found) throw new Error("Страна не найдена. Проверьте написание.");
+      countryName = found.translations?.rus?.common || found.name.common;
+      flag = getFlagEmoji(found.cca2);
+      
+      const currencyKeys = Object.keys(found.currencies || {});
+      if (currencyKeys.length === 0) throw new Error("У этой страны нет официальной валюты");
+      
+      currencyCode = currencyKeys[0];
+      currencyName = found.currencies[currencyCode].name || currencyCode;
     } else {
-      const encoded = encodeURIComponent(rawQuery);
-      const url = `https://restcountries.com/v3.1/name/${encoded}?fields=name,translations,currencies,flags`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Страна не найдена. Проверьте написание.");
-
-      const countries = await res.json();
-      if (!Array.isArray(countries) || countries.length === 0) {
-        throw new Error("Страна не найдена. Проверьте написание.");
-      }
-
-      const country = countries[0];
-      countryName = country.translations?.rus?.common || country.name.common;
-      flag = country.flags?.png || "🏳️";
-
-      const currencies = country.currencies;
-      if (!currencies || Object.keys(currencies).length === 0) {
-        throw new Error("У этой страны нет официальной валюты");
-      }
-      currencyCode = Object.keys(currencies)[0];
-      currencyName = currencies[currencyCode].name;
+      throw new Error("Справочник стран загружается. Подождите пару секунд.");
     }
 
-    if (Object.keys(kgsRates).length === 0) {
-      throw new Error("Курсы валют ещё загружаются, подождите секунду.");
-    }
-
+    if (Object.keys(kgsRates).length === 0) throw new Error("Курсы валют ещё загружаются.");
     const rateFromKgs = kgsRates[currencyCode.toLowerCase()];
-    if (!rateFromKgs) {
-      throw new Error(`Курс для валюты ${currencyCode} временно недоступен`);
-    }
+    if (!rateFromKgs) throw new Error(`Курс для валюты ${currencyCode} временно недоступен`);
 
     const oneUnitInKgs = (1 / rateFromKgs).toFixed(2);
     const oneKgsInUnit = rateFromKgs.toFixed(4);
 
-    document.querySelector(
-      "#resCountryName"
-    ).textContent = `${flag} ${countryName}`;
+    document.querySelector("#resCountryName").textContent = `${flag} ${countryName}`;
     document.querySelector("#resCurrencyName").textContent = currencyName;
     document.querySelector("#resCurrencyCode").textContent = currencyCode;
     document.querySelector("#convCurrency").textContent = currencyCode;
-    document.querySelector(
-      "#resToKgs"
-    ).textContent = `1 ${currencyCode} = ${oneUnitInKgs} KGS (сом)`;
-    document.querySelector(
-      "#resFromKgs"
-    ).textContent = `Обратный курс: 1 KGS = ${oneKgsInUnit} ${currencyCode}`;
+    document.querySelector("#resToKgs").textContent = `1 ${currencyCode} = ${oneUnitInKgs} KGS (сом)`;
+    document.querySelector("#resFromKgs").textContent = `Обратный курс: 1 KGS = ${oneKgsInUnit} ${currencyCode}`;
 
-    // Инициализируем конвертер
     currentRateFromKgs = rateFromKgs;
     convAmountEl.value = 1;
     convKgsEl.value = (1 / rateFromKgs).toFixed(2);
+    
+    searchedCurrency = { code: currencyCode, flag, name: `${countryName} (${currencyCode})` };
+    updateSearchFavButton();
 
     searchResult.classList.remove("hidden");
   } catch (err) {
     showError(err.message);
   }
+}
+
+function updateSearchFavButton() {
+  if (!searchedCurrency.code) return;
+  const favs = getFavorites();
+  const isFav = !!favs[searchedCurrency.code];
+  saveSearchFavBtn.textContent = isFav ? "★" : "☆";
+  saveSearchFavBtn.classList.toggle("active", isFav);
 }
 
 function showError(msg) {
@@ -281,8 +218,6 @@ countryInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") searchCountryCurrency();
 });
 
-/* ---------------- 3. Двунаправленный конвертер ---------------- */
-
 convAmountEl.addEventListener("input", () => {
   if (currentRateFromKgs === null) return;
   const val = parseFloat(convAmountEl.value);
@@ -295,16 +230,15 @@ convKgsEl.addEventListener("input", () => {
   convAmountEl.value = isNaN(val) ? "" : (val * currentRateFromKgs).toFixed(4);
 });
 
-/* ---------------- 4. Избранные валюты ---------------- */
-
-const FAV_KEY = "favs";
+const FAV_KEY = "favs_v2";
 
 function getFavorites() {
   try {
-    const raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-    return Array.isArray(raw) ? raw : [];
+    const raw = JSON.parse(localStorage.getItem(FAV_KEY));
+    if (!raw) return {};
+    return typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   } catch {
-    return [];
+    return {};
   }
 }
 
@@ -316,64 +250,106 @@ function updateStarButtons() {
   const favs = getFavorites();
   mainRates.querySelectorAll(".fav-btn").forEach((btn) => {
     const code = btn.dataset.code;
-    const active = favs.includes(code);
+    const active = !!favs[code];
     btn.textContent = active ? "★" : "☆";
     btn.classList.toggle("active", active);
   });
 }
 
-function reorderCards() {
+function renderFavoritesList() {
   const favs = getFavorites();
-  const allCards = [...mainRates.querySelectorAll(".rate-card")];
-  const kgsCard = allCards.find((c) => c.dataset.code === "KGS");
-  const otherCards = allCards.filter((c) => c.dataset.code !== "KGS");
+  const keys = Object.keys(favs);
+  
+  if (keys.length === 0) {
+    favList.innerHTML = '<p class="empty-favs">У вас пока нет избранных валют.<br>Нажмите ☆ на карточке валюты или в поиске.</p>';
+    return;
+  }
 
-  const favCards = favs
-    .map((code) => otherCards.find((c) => c.dataset.code === code))
-    .filter(Boolean);
-  const nonFavCards = otherCards.filter((c) => !favs.includes(c.dataset.code));
+  favList.innerHTML = "";
+  keys.forEach(code => {
+    const info = favs[code];
+    const rate = kgsRates[code.toLowerCase()];
+    let priceHtml = "Загрузка...";
+    if (rate) priceHtml = `1 ${code} = ${(1 / rate).toFixed(2)} KGS`;
 
-  // appendChild перемещает существующие узлы — без innerHTML = ''
-  const ordered = [...(kgsCard ? [kgsCard] : []), ...favCards, ...nonFavCards];
-  ordered.forEach((c) => mainRates.appendChild(c));
+    const div = document.createElement("div");
+    div.className = "fav-item";
+    div.innerHTML = `
+      <div class="fav-item-info">
+        <h4>${info.flag || '🏳️'} ${info.name || code}</h4>
+        <p>${priceHtml}</p>
+      </div>
+      <button class="fav-item-remove" data-code="${code}" title="Удалить">✖</button>
+    `;
+    favList.appendChild(div);
+  });
 
-  updateStarButtons();
+  favList.querySelectorAll(".fav-item-remove").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const codeToRemove = e.target.dataset.code;
+      let currentFavs = getFavorites();
+      delete currentFavs[codeToRemove];
+      saveFavorites(currentFavs);
+      updateStarButtons();
+      updateSearchFavButton();
+      renderFavoritesList(); 
+    });
+  });
 }
 
 mainRates.addEventListener("click", (e) => {
   const btn = e.target.closest(".fav-btn");
   if (!btn) return;
   const code = btn.dataset.code;
+  
   let favs = getFavorites();
-  favs = favs.includes(code) ? favs.filter((c) => c !== code) : [...favs, code];
+  if (favs[code]) {
+    delete favs[code];
+  } else {
+    const card = btn.closest(".rate-card");
+    const flag = card.querySelector(".flag").textContent;
+    const name = card.querySelector("h3").textContent;
+    favs[code] = { flag, name };
+  }
+  
   saveFavorites(favs);
-  reorderCards();
+  updateStarButtons();
+  renderFavoritesList(); 
 });
 
-/* ---------------- 5. Тема с сохранением ---------------- */
+saveSearchFavBtn.addEventListener("click", () => {
+  if (!searchedCurrency.code) return;
+  const code = searchedCurrency.code;
+  
+  let favs = getFavorites();
+  if (favs[code]) {
+    delete favs[code];
+  } else {
+    favs[code] = { flag: searchedCurrency.flag, name: searchedCurrency.name };
+  }
+  
+  saveFavorites(favs);
+  updateStarButtons();
+  updateSearchFavButton();
+  renderFavoritesList();
+});
+
+openFavBtn.addEventListener("click", () => {
+  renderFavoritesList(); 
+  favModal.classList.remove("hidden");
+});
+
+function closeFavModal() {
+  favModal.classList.add("hidden");
+}
+
+closeFavBtn.addEventListener("click", closeFavModal);
+favOverlay.addEventListener("click", closeFavModal);
 
 const themes = [
-  {
-    bg: "#eef5fc",
-    card: "#ffffff",
-    text: "#1a1a1a",
-    muted: "#666666",
-    border: "#e0e0e0",
-  },
-  {
-    bg: "#121212",
-    card: "#1e1e1e",
-    text: "#f5f5f5",
-    muted: "#aaaaaa",
-    border: "#333333",
-  },
-  {
-    bg: "#fdf6e3",
-    card: "#fffbf0",
-    text: "#333333",
-    muted: "#7a705c",
-    border: "#e6dcc8",
-  },
+  { bg: "#eef5fc", card: "#ffffff", text: "#1a1a1a", muted: "#666666", border: "#e0e0e0" },
+  { bg: "#121212", card: "#1e1e1e", text: "#f5f5f5", muted: "#aaaaaa", border: "#333333" },
+  { bg: "#fdf6e3", card: "#fffbf0", text: "#333333", muted: "#7a705c", border: "#e6dcc8" },
 ];
 
 let themeIndex = 0;
@@ -391,7 +367,6 @@ function applyTheme(i) {
   localStorage.setItem("themeIndex", i);
 }
 
-// Восстанавливаем сохранённую тему
 (function initTheme() {
   const saved = parseInt(localStorage.getItem("themeIndex"), 10);
   themeIndex = !isNaN(saved) && saved >= 0 && saved < themes.length ? saved : 0;
@@ -402,7 +377,7 @@ themeBtn.addEventListener("click", () => {
   applyTheme((themeIndex + 1) % themes.length);
 });
 
-/* ---------------- Запуск ---------------- */
-
-reorderCards(); // применит избранное из localStorage
+updateStarButtons(); 
+renderFavoritesList(); 
+loadCountriesData(); 
 loadRates();
