@@ -16,7 +16,8 @@
 
 Используемые внешние API
 
-Курсы валют: @fawazahmed0/currency-api (через jsDelivr CDN) — получение актуальных ежедневных кросс-курсов относительно KGS.
+Курсы валют: @fawazahmed0/currency-api (через jsDelivr CDN) + https://open.er-api.com/v6/latest/KGS — получение актуальных ежедневных кросс-курсов относительно KGS.
+https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json - страны  
 
 Данные о странах: REST Countries API v3.1 — получение флагов, названий стран на русском языке и официальных кодов валют для стран, отсутствующих в локальном справочнике.
 
