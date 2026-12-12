@@ -1,145 +1,150 @@
-<!DOCTYPE html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Курс валют (Кыргызский сом)</title>
-    <link rel="icon" href="images (1).png">
-    
-    <script>
-      // Применяем сохранённую тему ДО рендера, чтобы не было вспышки
-      (function () {
-        var t = localStorage.getItem("themeIndex");
-        var n = parseInt(t, 10);
-        if (!isNaN(n) && n >= 0 && n <= 2) {
-          document.documentElement.setAttribute("data-theme", String(n));
-        }
-      })();
-    </script>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <button id="themeBtn" class="theme-btn">Сменить тему</button>
-    
-    <!-- Кнопка вызова избранного -->
-    <button id="openFavBtn" class="open-fav-btn">★ Избранное</button>
+  <!DOCTYPE html>
+  <html lang="ru">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Курс валют (Кыргызский сом)</title>
+      <link rel="icon" href="images (1).png">
+      
+      <!-- Twemoji отдельным тегом -->
+<script
+  src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js"
+  crossorigin="anonymous"></script>
 
-    <main class="container">
-      <h1>Курсы валют к сому (KGS)</h1>
-      <div class="update-row">
-        <p class="subtitle" id="lastUpdate">Загрузка актуальных данных...</p>
-        <button id="refreshBtn" class="refresh-btn" title="Обновить курсы">
-          <span class="refresh-icon">🔄</span> Обновить
-        </button>
-      </div>
+<!-- Тема до рендера — отдельным тегом -->
+<script>
+  (function () {
+    var t = localStorage.getItem("themeIndex");
+    var n = parseInt(t, 10);
+    if (!isNaN(n) && n >= 0 && n <= 2) {
+      document.documentElement.setAttribute("data-theme", String(n));
+    }
+  })();
+</script>
+      <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+      <button id="themeBtn" class="theme-btn">Сменить тему</button>
+      
+      <!-- Кнопка вызова избранного -->
+      <button id="openFavBtn" class="open-fav-btn">★ Избранное</button>
 
-      <!-- Блок 5 основных валют -->
-      <section class="rates-grid" id="mainRates">
-        <div class="rate-card" data-code="KGS">
-          <span class="flag">🇰🇬</span>
-          <h3>Сом (KGS)</h3>
-          <p class="price">1.00 KGS</p>
-          <span class="desc">Базовая валюта</span>
-        </div>
-        <div class="rate-card" id="card-USD" data-code="USD">
-          <button class="fav-btn" data-code="USD" title="В избранное">☆</button>
-          <span class="flag">🇺🇸</span>
-          <h3>Доллар (USD)</h3>
-          <p class="price">—</p>
-          <span class="desc">1 USD в сомах</span>
-        </div>
-        <div class="rate-card" id="card-EUR" data-code="EUR">
-          <button class="fav-btn" data-code="EUR" title="В избранное">☆</button>
-          <span class="flag">🇪🇺</span>
-          <h3>Евро (EUR)</h3>
-          <p class="price">—</p>
-          <span class="desc">1 EUR в сомах</span>
-        </div>
-        <div class="rate-card" id="card-KZT" data-code="KZT">
-          <button class="fav-btn" data-code="KZT" title="В избранное">☆</button>
-          <span class="flag">🇰🇿</span>
-          <h3>Тенге (KZT)</h3>
-          <p class="price">—</p>
-          <span class="desc">1 KZT в сомах</span>
-        </div>
-        <div class="rate-card" id="card-CNY" data-code="CNY">
-          <button class="fav-btn" data-code="CNY" title="В избранное">☆</button>
-          <span class="flag">🇨🇳</span>
-          <h3>Юань (CNY)</h3>
-          <p class="price">—</p>
-          <span class="desc">1 CNY в сомах</span>
-        </div>
-      </section>
-
-      <hr class="divider" />
-
-      <!-- Блок поиска по стране -->
-      <section class="search-section">
-        <h2>Поиск валюты по стране</h2>
-        <div class="search-box">
-          <input
-            type="text"
-            id="countryInput"
-            placeholder="Введите страну (например: Япония, Турция, Германия)..."
-          />
-          <button id="searchBtn">Найти</button>
+      <main class="container">
+        <h1>Курсы валют к сому (KGS)</h1>
+        <div class="update-row">
+          <p class="subtitle" id="lastUpdate">Загрузка актуальных данных...</p>
+          <button id="refreshBtn" class="refresh-btn" title="Обновить курсы">
+            <span class="refresh-icon">🔄</span> Обновить
+          </button>
         </div>
 
-        <div id="searchError" class="error hidden"></div>
-
-        <div id="searchResult" class="result-card hidden">
-          <div class="result-header">
-            <h3 id="resCountryName">Страна</h3>
-            <button id="saveSearchFavBtn" class="fav-btn search-fav-btn" title="В избранное">☆</button>
+        <!-- Блок 5 основных валют -->
+        <section class="rates-grid" id="mainRates">
+          <div class="rate-card" data-code="KGS">
+            <span class="flag">🇰🇬</span>
+            <h3>Сом (KGS)</h3>
+            <p class="price">1.00 KGS</p>
+            <span class="desc">Базовая валюта</span>
           </div>
-          <p>
-            Официальная валюта: <strong id="resCurrencyName">—</strong> (<span id="resCurrencyCode">—</span>)
-          </p>
-          <div class="conversion-box">
-            <div class="converter-row">
-              <input
-                type="number"
-                id="convAmount"
-                class="conv-input"
-                value="1"
-                min="0"
-                step="any"
-                aria-label="Сумма в валюте"
-              />
-              <span id="convCurrency" class="conv-label">—</span>
-              <span class="conv-eq">=</span>
-              <input
-                type="number"
-                id="convKgs"
-                class="conv-input"
-                value=""
-                min="0"
-                step="any"
-                aria-label="Сумма в сомах"
-              />
-              <span class="conv-label">KGS</span>
+          <div class="rate-card" id="card-USD" data-code="USD">
+            <button class="fav-btn" data-code="USD" title="В избранное">☆</button>
+            <span class="flag">🇺🇸</span>
+            <h3>Доллар (USD)</h3>
+            <p class="price">—</p>
+            <span class="desc">1 USD в сомах</span>
+          </div>
+          <div class="rate-card" id="card-EUR" data-code="EUR">
+            <button class="fav-btn" data-code="EUR" title="В избранное">☆</button>
+            <span class="flag">🇪🇺</span>
+            <h3>Евро (EUR)</h3>
+            <p class="price">—</p>
+            <span class="desc">1 EUR в сомах</span>
+          </div>
+          <div class="rate-card" id="card-KZT" data-code="KZT">
+            <button class="fav-btn" data-code="KZT" title="В избранное">☆</button>
+            <span class="flag">🇰🇿</span>
+            <h3>Тенге (KZT)</h3>
+            <p class="price">—</p>
+            <span class="desc">1 KZT в сомах</span>
+          </div>
+          <div class="rate-card" id="card-CNY" data-code="CNY">
+            <button class="fav-btn" data-code="CNY" title="В избранное">☆</button>
+            <span class="flag">🇨🇳</span>
+            <h3>Юань (CNY)</h3>
+            <p class="price">—</p>
+            <span class="desc">1 CNY в сомах</span>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- Блок поиска по стране -->
+        <section class="search-section">
+          <h2>Поиск валюты по стране</h2>
+          <div class="search-box">
+            <input
+              type="text"
+              id="countryInput"
+              placeholder="Введите страну (например: Япония, Турция, Германия)..."
+            />
+            <button id="searchBtn">Найти</button>
+          </div>
+
+          <div id="searchError" class="error hidden"></div>
+
+          <div id="searchResult" class="result-card hidden">
+            <div class="result-header">
+              <h3 id="resCountryName">Страна</h3>
+              <button id="saveSearchFavBtn" class="fav-btn search-fav-btn" title="В избранное">☆</button>
             </div>
-            <p id="resToKgs" class="highlight">—</p>
-            <p id="resFromKgs" class="muted">—</p>
+            <p>
+              Официальная валюта: <strong id="resCurrencyName">—</strong> (<span id="resCurrencyCode">—</span>)
+            </p>
+            <div class="conversion-box">
+              <div class="converter-row">
+                <input
+                  type="number"
+                  id="convAmount"
+                  class="conv-input"
+                  value="1"
+                  min="0"
+                  step="any"
+                  aria-label="Сумма в валюте"
+                />
+                <span id="convCurrency" class="conv-label">—</span>
+                <span class="conv-eq">=</span>
+                <input
+                  type="number"
+                  id="convKgs"
+                  class="conv-input"
+                  value=""
+                  min="0"
+                  step="any"
+                  aria-label="Сумма в сомах"
+                />
+                <span class="conv-label">KGS</span>
+              </div>
+              <p id="resToKgs" class="highlight">—</p>
+              <p id="resFromKgs" class="muted">—</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Боковая панель избранного -->
+      <div id="favModal" class="fav-modal hidden">
+        <div class="fav-modal-overlay" id="favOverlay"></div>
+        <div class="fav-modal-content">
+          <div class="fav-modal-header">
+            <h2>Избранные валюты</h2>
+            <button id="closeFavBtn" class="close-fav-btn" title="Закрыть">&times;</button>
+          </div>
+          <div id="favList" class="fav-list">
+            <!-- Список генерируется через JS -->
           </div>
         </div>
-      </section>
-    </main>
-
-    <!-- Боковая панель избранного -->
-    <div id="favModal" class="fav-modal hidden">
-      <div class="fav-modal-overlay" id="favOverlay"></div>
-      <div class="fav-modal-content">
-        <div class="fav-modal-header">
-          <h2>Избранные валюты</h2>
-          <button id="closeFavBtn" class="close-fav-btn" title="Закрыть">&times;</button>
-        </div>
-        <div id="favList" class="fav-list">
-          <!-- Список генерируется через JS -->
-        </div>
       </div>
-    </div>
 
-    <script src="script.js"></script>
-  </body>
-</html>
+      <script src="script.js"></script>
+    </body>
+  </html>
