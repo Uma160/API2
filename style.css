@@ -449,3 +449,18 @@ h1, h2 {
   margin-top: 40px;
   font-size: 15px;
 }
+img.emoji {
+  height: 1em;
+  width: 1em;
+  margin: 0 .05em 0 .1em;
+  vertical-align: -0.1em;
+}
+
+/* Флаги в карточках и результатах — покрупнее */
+#resCountryName img.emoji,
+#favList h4 img.emoji,
+.rate-card .flag img.emoji {
+  height: 1.4em;
+  width: 1.4em;
+  vertical-align: -0.25em;
+}
