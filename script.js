@@ -16,10 +16,10 @@ const favOverlay = document.querySelector("#favOverlay");
 const favList = document.querySelector("#favList");
 const saveSearchFavBtn = document.querySelector("#saveSearchFavBtn");
 
-let kgsRates = {}; 
+let kgsRates = {};
 let lastUpdatedAt = null;
 let currentRateFromKgs = null;
-let allCountries = []; 
+let allCountries = [];
 let searchedCurrency = { code: "", flag: "", name: "" };
 
 const POPULAR_COUNTRIES = {
@@ -54,6 +54,13 @@ const POPULAR_COUNTRIES = {
   египет: { name: "Египет", flag: "🇪🇬", code: "EGP", curName: "Египетский фунт" },
 };
 
+// ← Twemoji: заменяем эмодзи на SVG-картинки внутри переданного узла
+function renderEmoji(root) {
+  if (window.twemoji && root) {
+    twemoji.parse(root, { folder: "svg", ext: ".svg" });
+  }
+}
+
 async function loadCountriesData() {
   try {
     const res = await fetch("https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json");
@@ -67,7 +74,7 @@ async function loadCountriesData() {
 
 function getFlagEmoji(countryCode) {
   if (!countryCode) return "🏳️";
-  return countryCode.toUpperCase().replace(/./g, char => 
+  return countryCode.toUpperCase().replace(/./g, char =>
     String.fromCodePoint(127397 + char.charCodeAt())
   );
 }
@@ -85,7 +92,7 @@ async function loadRates() {
     for (const [code, rate] of Object.entries(data.rates)) {
       kgsRates[code.toLowerCase()] = rate;
     }
-    
+
     lastUpdatedAt = Date.now();
     const apiDateObj = new Date(data.time_last_update_utc);
     lastUpdateEl.dataset.apiDate = apiDateObj.toLocaleDateString('ru-RU');
@@ -149,7 +156,7 @@ async function searchCountryCurrency() {
       currencyCode = item.code;
       currencyName = item.curName;
     } else if (allCountries.length > 0) {
-      const found = allCountries.find(c => 
+      const found = allCountries.find(c =>
         (c.translations?.rus?.common && c.translations.rus.common.toLowerCase().includes(queryLower)) ||
         (c.name.common && c.name.common.toLowerCase().includes(queryLower)) ||
         (c.cca2 && c.cca2.toLowerCase() === queryLower)
@@ -158,10 +165,10 @@ async function searchCountryCurrency() {
       if (!found) throw new Error("Страна не найдена. Проверьте написание.");
       countryName = found.translations?.rus?.common || found.name.common;
       flag = getFlagEmoji(found.cca2);
-      
+
       const currencyKeys = Object.keys(found.currencies || {});
       if (currencyKeys.length === 0) throw new Error("У этой страны нет официальной валюты");
-      
+
       currencyCode = currencyKeys[0];
       currencyName = found.currencies[currencyCode].name || currencyCode;
     } else {
@@ -185,11 +192,12 @@ async function searchCountryCurrency() {
     currentRateFromKgs = rateFromKgs;
     convAmountEl.value = 1;
     convKgsEl.value = (1 / rateFromKgs).toFixed(2);
-    
+
     searchedCurrency = { code: currencyCode, flag, name: `${countryName} (${currencyCode})` };
     updateSearchFavButton();
 
     searchResult.classList.remove("hidden");
+    renderEmoji(searchResult); // ← Twemoji
   } catch (err) {
     showError(err.message);
   }
@@ -259,7 +267,7 @@ function updateStarButtons() {
 function renderFavoritesList() {
   const favs = getFavorites();
   const keys = Object.keys(favs);
-  
+
   if (keys.length === 0) {
     favList.innerHTML = '<p class="empty-favs">У вас пока нет избранных валют.<br>Нажмите ☆ на карточке валюты или в поиске.</p>';
     return;
@@ -292,42 +300,47 @@ function renderFavoritesList() {
       saveFavorites(currentFavs);
       updateStarButtons();
       updateSearchFavButton();
-      renderFavoritesList(); 
+      renderFavoritesList();
     });
   });
+
+  renderEmoji(favList); // ← Twemoji
 }
 
 mainRates.addEventListener("click", (e) => {
   const btn = e.target.closest(".fav-btn");
   if (!btn) return;
   const code = btn.dataset.code;
-  
+
   let favs = getFavorites();
   if (favs[code]) {
     delete favs[code];
   } else {
     const card = btn.closest(".rate-card");
-    const flag = card.querySelector(".flag").textContent;
+    // Берём текст флага, даже если Twemoji уже заменил эмодзи на <img>
+    const flagEl = card.querySelector(".flag");
+    const img = flagEl.querySelector("img.emoji");
+    const flag = img ? (img.getAttribute("alt") || "🏳️") : flagEl.textContent.trim();
     const name = card.querySelector("h3").textContent;
     favs[code] = { flag, name };
   }
-  
+
   saveFavorites(favs);
   updateStarButtons();
-  renderFavoritesList(); 
+  renderFavoritesList();
 });
 
 saveSearchFavBtn.addEventListener("click", () => {
   if (!searchedCurrency.code) return;
   const code = searchedCurrency.code;
-  
+
   let favs = getFavorites();
   if (favs[code]) {
     delete favs[code];
   } else {
     favs[code] = { flag: searchedCurrency.flag, name: searchedCurrency.name };
   }
-  
+
   saveFavorites(favs);
   updateStarButtons();
   updateSearchFavButton();
@@ -335,7 +348,7 @@ saveSearchFavBtn.addEventListener("click", () => {
 });
 
 openFavBtn.addEventListener("click", () => {
-  renderFavoritesList(); 
+  renderFavoritesList();
   favModal.classList.remove("hidden");
 });
 
@@ -377,7 +390,17 @@ themeBtn.addEventListener("click", () => {
   applyTheme((themeIndex + 1) % themes.length);
 });
 
-updateStarButtons(); 
-renderFavoritesList(); 
-loadCountriesData(); 
+updateStarButtons();
+renderFavoritesList();
+loadCountriesData();
 loadRates();
+
+// ← Twemoji: ждём загрузки библиотеки и парсим статичные флаги в #mainRates
+function renderAllEmojiWhenReady() {
+  if (window.twemoji) {
+    renderEmoji(document.body);
+  } else {
+    setTimeout(renderAllEmojiWhenReady, 50);
+  }
+}
+renderAllEmojiWhenReady();
